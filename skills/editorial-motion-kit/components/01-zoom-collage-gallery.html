@@ -1,0 +1,42 @@
+<!--
+  01 · Zoom-collage gallery
+  A pinned section that opens as a scattered collage (one big centre image, the rest around it and
+  partly off-screen). Scrolling grows the centre image to full bleed while the others push outward
+  and fade; then the overlay copy fades in over a darkening shade.
+  Config: each tile's data-c="cx,cy,w,h" — centre offset and size as fractions of the viewport
+  (cx/cy relative to the CENTRE, so 0,0 is dead centre). Tile 1 must be the centre image.
+  Timing lives in gallery(): b ramps over p .12→.72; shade from .62; copy from .70. Height 420vh.
+  Gotchas: start as the collage (no fly-in) — a fly-in reads as a slideshow. Give the section its own
+  background + z-index so any page-wide line passes behind it.
+-->
+<style>
+.gallery{height:420vh;background:var(--ink);z-index:5}
+.gallery .pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.gallery .tile{position:absolute;left:50%;top:50%;overflow:hidden;will-change:transform,width,height}
+.gallery .tile img{width:100%;height:100%;object-fit:cover}
+.gallery .centre::after{content:"";position:absolute;inset:0;background:rgba(20,20,20,.55);opacity:var(--shade,0)}
+.gallery .over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--paper);z-index:20;pointer-events:none;opacity:0}
+.gallery .over .btn{pointer-events:auto}
+</style>
+<section class="gallery" id="gallery"><div class="pin">
+  <div class="tile centre" data-c="0.02,0,.41,.51"><img src="../assets/photo-1.svg" alt=""></div>
+  <div class="tile" data-c="-.38,-.36,.16,.24"><img src="../assets/photo-2.svg" alt=""></div>
+  <div class="tile" data-c="-.19,-.41,.15,.19"><img src="../assets/photo-3.svg" alt=""></div>
+  <div class="tile" data-c=".28,-.445,.125,.11"><img src="../assets/photo-4.svg" alt=""></div>
+  <div class="tile" data-c=".41,-.34,.14,.22"><img src="../assets/photo-5.svg" alt=""></div>
+  <div class="tile" data-c="-.38,.23,.16,.29"><img src="../assets/photo-6.svg" alt=""></div>
+  <div class="tile" data-c="-.12,.43,.16,.2"><img src="../assets/photo-7.svg" alt=""></div>
+  <div class="tile" data-c=".2,.42,.14,.2"><img src="../assets/photo-8.svg" alt=""></div>
+  <div class="tile" data-c=".43,.22,.15,.28"><img src="../assets/photo-9.svg" alt=""></div>
+  <div class="over" id="gover"><h2>Inside the studio.</h2><a class="btn" href="#">Take the tour →</a></div>
+</div></section>
+<script>
+(()=>{ const gal=$('#gallery'), tiles=$$('#gallery .tile').map(t=>({el:t,c:t.dataset.c.split(',').map(Number)})), over=$('#gover');
+function tick(){ const p=prog(gal), VW=gal.clientWidth, VH=innerHeight, b=eio(clamp((p-.12)/.6));
+  tiles.forEach((t,i)=>{ const [cx,cy,w,h]=t.c, c=i===0, sp=c?(1-b):(1+b*1.6); let X=cx*VW*sp, Y=cy*VH*sp, W=w*VW, H=h*VH;
+    if(c){ W=lerp(W,VW,b); H=lerp(H,VH,b); } else { W*=1+b*.5; H*=1+b*.5; }
+    t.el.style.width=W+'px'; t.el.style.height=H+'px'; t.el.style.transform=`translate(${(X-W/2).toFixed(1)}px,${(Y-H/2).toFixed(1)}px)`;
+    t.el.style.opacity=c?1:1-clamp((b-.6)/.4); if(c) t.el.style.setProperty('--shade',clamp((p-.62)/.12)); });
+  const o=clamp((p-.7)/.12); over.style.opacity=o; over.style.transform=`translateY(${(1-o)*30}px)`; requestAnimationFrame(tick); }
+requestAnimationFrame(tick); })();
+</script>

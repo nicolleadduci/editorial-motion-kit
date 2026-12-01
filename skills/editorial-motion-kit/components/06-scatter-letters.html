@@ -1,0 +1,17 @@
+<!--
+  06 · Scatter letters that assemble on entry
+  A big headline starts as letters thrown across the screen (random offset + rotation) and flies
+  into place as the section scrolls in.
+  Progress starts when the section's TOP enters the bottom of the viewport and completes about
+  1.15 viewports later — NOT from "section fully in view" (users felt nothing happened).
+  Config: spread (innerWidth*.7 / innerHeight*.8), rotation (±80°), the 1.15 window.
+-->
+<style>.big .lt{display:inline-block;will-change:transform}</style>
+<section class="finale" id="finale"><div class="pin"><h2 class="big" id="big">Let’s talk <i>soon.</i></h2></div></section>
+<script>
+(()=>{ const sec=$('#finale'); let L=[];
+const walk=n=>{ [...n.childNodes].forEach(c=>{ if(c.nodeType===3){ const f=document.createDocumentFragment(); [...c.textContent].forEach(ch=>{ const s=document.createElement('span'); s.className='lt'; s.textContent=ch; if(ch===' ') s.style.width='.25em'; f.appendChild(s); }); c.replaceWith(f); } else walk(c); }); };
+walk($('#big')); L=$$('#big .lt').map(el=>({el,x:(Math.random()-.5)*innerWidth*.7,y:(Math.random()-.5)*innerHeight*.8,r:(Math.random()-.5)*160}));
+(function tick(){ const r=sec.getBoundingClientRect(), p=eio(clamp((innerHeight-r.top)/(innerHeight*1.15)));
+  L.forEach(l=>{ l.el.style.transform=`translate(${(l.x*(1-p)).toFixed(1)}px,${(l.y*(1-p)).toFixed(1)}px) rotate(${(l.r*(1-p)).toFixed(1)}deg)`; }); requestAnimationFrame(tick); })(); })();
+</script>

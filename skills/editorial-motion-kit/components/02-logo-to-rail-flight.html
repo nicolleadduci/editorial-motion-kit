@@ -1,0 +1,27 @@
+<!--
+  02 · Logo-to-rail flight
+  The logo sits large above the hero headline, then flies into the fixed side rail as you scroll:
+  it travels, shrinks to the rail logo's height and turns −90° to read vertically.
+  How: a position:fixed clone (.flogo) is the only visible logo. An invisible placeholder (.lph) marks
+  the start; the rail's own logo (visibility:hidden, writing-mode vertical) marks the end. Progress =
+  scrollY over 45vh, eased. Colour follows the rail zone (see 03).
+  Gotchas: measure with the clone's transform cleared (logoGeom). Recompute on resize. Scale by the
+  rail logo's HEIGHT (it is rotated) divided by the clone's WIDTH.
+-->
+<style>
+.flogo{position:fixed;left:0;top:0;z-index:70;font:400 clamp(70px,6.4vw,130px)/1 var(--script);color:var(--accent);white-space:nowrap;pointer-events:none;transform-origin:50% 50%;will-change:transform;transition:color .5s}
+body[data-rail="accent"] .flogo{color:var(--paper)}
+.lph{position:absolute;left:var(--g);top:8vh;font:400 clamp(70px,6.4vw,130px)/1 var(--script);visibility:hidden}
+.rail .logo{writing-mode:vertical-rl;transform:rotate(180deg);font:400 36px/1 var(--script);visibility:hidden}
+</style>
+<span class="flogo" id="flogo" aria-hidden="true">Atelier</span>
+<!-- inside the hero: --> <span class="lph" id="lph" aria-hidden="true">Atelier</span>
+<!-- inside the rail (03): --> <a class="logo" href="#" aria-label="Home">Atelier</a>
+<script>
+(()=>{ const f=$('#flogo'), a0=$('#lph'), b0=$('.rail .logo'); let G=null;
+function geom(){ f.style.transform='none'; const fw=f.offsetWidth, fh=f.offsetHeight, a=a0.getBoundingClientRect(), b=b0.getBoundingClientRect();
+  G={fw,fh,sx:a.left+a.width/2,sy:a.top+a.height/2+scrollY,ex:b.left+b.width/2,ey:b.top+b.height/2,es:b.height/fw}; }
+function tick(){ if(G){ const p=eio(clamp(scrollY/(innerHeight*.45))), x=lerp(G.sx,G.ex,p), y=lerp(G.sy-scrollY,G.ey,p);
+  f.style.transform=`translate(${(x-G.fw/2).toFixed(1)}px,${(y-G.fh/2).toFixed(1)}px) rotate(${lerp(0,-90,p).toFixed(2)}deg) scale(${lerp(1,G.es,p).toFixed(4)})`; } requestAnimationFrame(tick); }
+document.fonts.ready.then(()=>{ geom(); requestAnimationFrame(tick); }); addEventListener('resize',geom); })();
+</script>

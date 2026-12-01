@@ -1,0 +1,44 @@
+<!--
+  09 · Continuous stem line
+  An accent line that leaves the side rail's edge, turns, and drops into ONE letter of a headline
+  — and stops there. The letter is recoloured to the accent and the stroke is exactly as wide as
+  that letter's stem, so line + letter read as one mark. The hero stroke runs the other way: out of
+  the bottom of a letter, past the fold, and round into the rail. Every stroke draws with scroll.
+  Markup: wrap the target letter: Wo<span class="stem">r</span>d. Hero: data-a="hero".
+  How the stem is found: draw the letter on a canvas in its LIVE computed font; scan one row just
+  above the baseline for the first ink run → x centre + width; scan that column → stem top/bottom.
+  Gotchas
+  - Pick letters with a clean vertical stem (l, h, k, t, d, b). Measure after fonts load and
+    remove any entrance-animation transform first (we subtract the .ln > span translateY).
+  - SVG sits BEHIND main (#line z1, main z2) so text paints over strokes; sections with their own
+    backgrounds simply hide the line.
+  - Start the hero stroke at the letter's BOTTOM (a stroke from the top shows above serifs/slants).
+  - Hero stroke: pre-draw it to the fold after the title lands, then let scroll carry it on.
+  - Never read clamp()-based custom properties with getPropertyValue for geometry (you get the
+    string → NaN path). Read a real computed length (e.g. a section's paddingLeft) instead.
+  - One stroke per letter with its own width avoids the "weight jumps" of a single path.
+-->
+<style>#line{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:visible}.stem{color:var(--accent)}</style>
+<svg id="line" aria-hidden="true"></svg>
+<script>
+(()=>{ const ACCENT=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+const mc=document.createElement('canvas'), mx=mc.getContext('2d',{willReadFrequently:true});
+function stemOf(span){ const cs=getComputedStyle(span), fs=parseFloat(cs.fontSize), pad=Math.ceil(fs*.5), W=Math.ceil(fs*1.6), H=Math.ceil(fs*1.6);
+  mc.width=W; mc.height=H; mx.font=`${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const base=Math.round(fs*1.1); mx.fillText(span.textContent,pad,base);
+  const d=mx.getImageData(0,Math.round(base-fs*.12),W,1).data; let s=-1,run=null; for(let x=0;x<W;x++){ const on=d[x*4+3]>110; if(on&&s<0)s=x; if(!on&&s>=0){ run=[s,x]; break; } } if(!run) return null;
+  const col=mx.getImageData(Math.round((run[0]+run[1])/2),0,1,H).data; let it=-1,ib=-1; for(let y=0;y<H;y++){ if(col[y*4+3]>110){ if(it<0)it=y; ib=y; } }
+  const r=span.getBoundingClientRect(), asc=mx.measureText(span.textContent).fontBoundingBoxAscent, inner=span.closest('.ln > span'); const ty=inner?new DOMMatrix(getComputedStyle(inner).transform).m42:0;
+  const baseline=r.top-ty+scrollY+asc; return {x:r.left+scrollX+(run[0]+run[1])/2-pad, w:run[1]-run[0], top:baseline-(base-it), bottom:baseline+(ib+1-base)}; }
+function rp(pts,r){ let d=`M${pts[0][0]} ${pts[0][1]}`; for(let i=1;i<pts.length-1;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1]; const l1=Math.hypot(x1-x0,y1-y0),l2=Math.hypot(x2-x1,y2-y1),rr=Math.min(r,l1/2,l2/2); d+=` L${x1-(x1-x0)/l1*rr} ${y1-(y1-y0)/l1*rr} Q${x1} ${y1} ${x1+(x2-x1)/l2*rr} ${y1+(y2-y1)/l2*rr}`; } const L=pts[pts.length-1]; return d+` L${L[0]} ${L[1]}`; }
+const svg=$('#line'); let S=[], ready=performance.now()+1500;
+function build(){ const W=document.documentElement.clientWidth, H=document.documentElement.scrollHeight; svg.setAttribute('width',W); svg.setAttribute('height',H); svg.innerHTML='';
+  const RX=$('main').getBoundingClientRect().left+scrollX;
+  S=$$('.stem').map(sp=>{ const a=stemOf(sp); if(!a) return null; const down=sp.dataset.a==='hero'; let pts;
+    if(down){ const y=$('.hero').getBoundingClientRect().bottom+scrollY+innerHeight*.16; pts=[[a.x,a.bottom-2],[a.x,y],[RX-2,y]]; } else { const y=a.top-Math.max(90,innerHeight*.12); pts=[[RX-2,y],[a.x,y],[a.x,a.bottom]]; }
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d',rp(pts,Math.max(28,a.w*1.6))); p.setAttribute('fill','none'); p.setAttribute('stroke',ACCENT); p.setAttribute('stroke-width',a.w); svg.appendChild(p);
+    const L=p.getTotalLength(); p.style.strokeDasharray=`${L} ${L+10}`; p.style.strokeDashoffset=L; return {p,L,down,y0:pts[0][1],y1:pts[pts.length-1][1],drawn:0}; }).filter(Boolean); }
+function target(st){ if(st.down){ if(performance.now()<ready) return 0; const yv=scrollY+innerHeight*1.02+scrollY*.35; return Math.min(st.L, yv<st.y1?Math.max(0,yv-st.y0):(st.y1-st.y0)+(yv-st.y1)*1.4); }
+  const y=scrollY+innerHeight*.62; return st.L*clamp((y-(st.y0-innerHeight*.05))/Math.max(1,(st.y1-st.y0)+innerHeight*.1)); }
+(function tick(){ S.forEach(st=>{ st.drawn+=(target(st)-st.drawn)*.14; st.p.style.strokeDashoffset=st.L-st.drawn; }); requestAnimationFrame(tick); })();
+document.fonts.ready.then(build); addEventListener('load',()=>setTimeout(build,60)); addEventListener('resize',build); })();
+</script>

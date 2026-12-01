@@ -1,0 +1,23 @@
+<!--
+  10 · Anchor an illustration above inline text
+  Place an image exactly above a word that lives inside an animated headline (e.g. a small drawing
+  centred over a script tagline at the end of the last line).
+  The fix that made it stable on every load:
+  - measure with offsetTop/offsetLeft walked up to the section (offsets IGNORE transforms, so
+    entrance animations don't skew the result),
+  - anchor by the image's BOTTOM edge (style.bottom), so its height — unknown until the image
+    loads — never matters,
+  - re-run on image load, window load, resize, a ResizeObserver on the headline + word, and
+    document.fonts 'loadingdone' (web fonts arriving late change the line's size).
+  Symptom it fixes: "sometimes it's in the right place, sometimes too low".
+-->
+<style>.anchored{position:absolute;width:min(20vw,320px)}</style>
+<!-- in the hero: … <span class="tag" id="tag">Est. 2010.</span> …   <img class="anchored" id="anch" src="../assets/ill-quill.svg" alt=""> -->
+<script>
+(()=>{ function place(){ const d=$('#anch'), t=$('#tag'), host=$('.hero');
+  let top=t.offsetTop, left=t.offsetLeft, el=t.offsetParent; while(el&&el!==host){ top+=el.offsetTop; left+=el.offsetLeft; el=el.offsetParent; }
+  d.style.left=(left+t.offsetWidth/2-d.offsetWidth/2)+'px'; d.style.bottom=(host.clientHeight-top+t.offsetHeight*.28)+'px'; }
+$('#anch').addEventListener('load',place); addEventListener('load',place); addEventListener('resize',place);
+if(window.ResizeObserver){ const ro=new ResizeObserver(place); ro.observe($('#h1')); ro.observe($('#tag')); }
+document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',place); document.fonts.ready.then(place); })();
+</script>

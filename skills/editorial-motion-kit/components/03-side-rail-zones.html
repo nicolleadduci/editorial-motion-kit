@@ -1,0 +1,20 @@
+<!--
+  03 · Side rail with zone colours
+  A slim fixed spine on the left (menu button, vertical logo, a tag line). It recolours to match the
+  section under the middle of the viewport: paper → dark → accent. Pairs with 02 and 09.
+  Config: zones = [[element, 'dark'|'accent'], …]; default 'paper'. Add body[data-rail=…] rules.
+  Gotchas: main needs margin-left:var(--rail). Test the zone at innerHeight*.5, not at the top, or
+  the rail flips a beat early.
+-->
+<style>
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 0 26px;border-right:1px solid var(--i20);background:var(--paper);transition:background .5s,color .5s,border-color .5s}
+.rail .since{writing-mode:vertical-rl;transform:rotate(180deg);font:500 12px/1 var(--text);letter-spacing:.16em;text-transform:uppercase}
+body[data-rail="accent"] .rail{background:var(--accent);border-color:rgba(35,35,35,.25)}
+body[data-rail="dark"] .rail{background:var(--ink);color:var(--paper);border-color:var(--w20)}
+</style>
+<aside class="rail"><button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button><a class="logo" href="#">Atelier</a><span class="since">Est. 2010</span></aside>
+<script>
+(()=>{ const zones=[[$('.gallery'),'dark'],[$('.dark'),'dark'],[$('.finale'),'accent']].filter(z=>z[0]);
+(function tick(){ let z='paper'; for(const [el,c] of zones){ const r=el.getBoundingClientRect(); if(r.top<innerHeight*.5&&r.bottom>innerHeight*.5) z=c; }
+  if(document.body.dataset.rail!==z) document.body.dataset.rail=z; requestAnimationFrame(tick); })(); })();
+</script>

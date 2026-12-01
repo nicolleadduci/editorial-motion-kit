@@ -1,0 +1,23 @@
+<!--
+  08 · Service rows + case cards
+  Rows: a big title, a one-line description that appears on hover, an arrow that turns 45°; the
+  whole row floods with the accent colour and pads in. (Numbering 01/02/03 is optional — some
+  clients find it generic.)
+  Cases: two columns split by a hairline; on hover the title AND the "Read the case" link turn accent.
+-->
+<style>
+.rows{border-top:1.5px solid var(--ink)}
+.rowi{display:grid;grid-template-columns:1fr 1fr 40px;align-items:center;gap:20px;padding:26px 0;border-bottom:1px solid var(--i20);transition:background .4s,padding .5s var(--ease)}
+.rowi .t{font:600 clamp(32px,3.2vw,62px)/1 var(--disp)}
+.rowi .s{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .5s var(--ease)}
+.rowi .a{font-size:26px;transition:transform .5s var(--ease)}
+.rowi:hover{background:var(--accent);padding-left:18px;padding-right:18px}
+.rowi:hover .s{opacity:1;transform:none}.rowi:hover .a{transform:rotate(-45deg)}
+.cases{display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid var(--ink)}
+.case{display:flex;flex-direction:column;min-height:300px;padding:36px 36px 34px 0}
+.case + .case{padding-left:36px;border-left:1px solid var(--i20)}
+.case h3,.case .link{transition:color .3s}.case .link{margin-top:auto;align-self:flex-start}
+.case:hover h3,.case:hover .link{color:var(--accent)}
+</style>
+<div class="rows"><a class="rowi" href="#"><span class="t">Strategy</span><span class="s">One line on hover.</span><span class="a">→</span></a></div>
+<div class="cases"><a class="case" href="#"><h3>Case study one</h3><p>Outcome.</p><span class="link">Read the case →</span></a><a class="case" href="#"><h3>Case study two</h3><p>Outcome.</p><span class="link">Read the case →</span></a></div>

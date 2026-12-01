@@ -1,0 +1,21 @@
+<!--
+  _base: shared tokens + helpers every component snippet assumes.
+  Paste once into <head>/<body>. Swap the three font vars and the colours for your brand.
+  Helpers: $, $$, clamp, lerp, eio (ease-in-out cubic), prog(el) = 0..1 progress through a pinned section.
+-->
+<style>
+:root{
+  --paper:#FBF7F2; --paper2:#F2ECE3; --accent:#FF5A1F; --ink:#232323;
+  --i70:rgba(35,35,35,.72); --i20:rgba(35,35,35,.16); --w70:rgba(251,247,242,.72); --w20:rgba(251,247,242,.18);
+  --disp:'Jost',system-ui,sans-serif; --text:'Jost',system-ui,sans-serif; --script:'Pinyon Script',cursive;
+  --rail:64px; --g:clamp(22px,3.4vw,60px);
+  --ease:cubic-bezier(.16,1,.3,1); --io:cubic-bezier(.83,0,.17,1);
+}
+main{margin-left:var(--rail);position:relative;z-index:2}
+section{position:relative}
+</style>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t, eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const prog=el=>{ const r=el.getBoundingClientRect(); return clamp(-r.top/(r.height-innerHeight)); };
+</script>

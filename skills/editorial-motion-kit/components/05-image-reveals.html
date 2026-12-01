@@ -1,0 +1,26 @@
+<!--
+  05 · Image reveals: focus-pull, wipe, parallax
+  .focus — the frame opens from a small centred window to full size while the photo zooms out of
+           a blur into sharp focus.
+  .wipe  — the frame wipes down from the top while the photo settles from a slight zoom.
+  [data-par] — the image drifts against the scroll (±7%) inside its frame (scale 1.15 gives room).
+  Gotcha: an element whose clip-path is (almost) nothing may never fire IntersectionObserver.
+  Observe the PARENT and add .in to the clipped children.
+-->
+<style>
+.ph{overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover}
+.focus{clip-path:inset(18% 22% 18% 22%);transition:clip-path 1.6s var(--io) .2s}
+.focus img{transform:scale(1.35);filter:blur(14px) brightness(.6);transition:transform 2.6s var(--ease) .2s,filter 1.6s var(--ease) .35s}
+.focus.in{clip-path:inset(0)}.focus.in img{transform:scale(1.02);filter:none}
+.wipe{clip-path:inset(0 0 100% 0);transition:clip-path 1.4s var(--io)}
+.wipe img{transform:scale(1.2);transition:transform 2.2s var(--ease)}
+.wipe.in{clip-path:inset(0)}.wipe.in img{transform:scale(1.02)}
+</style>
+<div id="reveals"><div class="ph focus"><img src="../assets/photo-2.svg" alt=""></div><div class="ph wipe"><img src="../assets/photo-3.svg" alt=""></div></div>
+<div class="ph" data-par style="height:80vh"><img src="../assets/photo-4.svg" alt=""></div>
+<script>
+(()=>{ const pio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.querySelectorAll('.focus,.wipe').forEach(t=>t.classList.add('in')); pio.unobserve(e.target);} }),{threshold:.1});
+pio.observe($('#reveals'));
+const par=$$('[data-par] img'); (function tick(){ par.forEach(im=>{ const r=im.parentElement.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+  const t=(r.top+r.height/2-innerHeight/2)/innerHeight; im.style.transform=`translate3d(0,${(t*-7).toFixed(2)}%,0) scale(1.15)`; }); requestAnimationFrame(tick); })(); })();
+</script>

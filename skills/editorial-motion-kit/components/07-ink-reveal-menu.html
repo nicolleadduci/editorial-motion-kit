@@ -1,0 +1,49 @@
+<!--
+  07 · Menu with ink reveal
+  Left: huge links. Hovering one dims the others, widens its tracking slightly and draws an accent
+  rule under it. Right: a stage that inks in that link's illustration with a circular clip opening
+  from the cursor's height, recolours the stage, swaps a giant ghost word and a script caption,
+  and tilts/drifts the illustration with the pointer.
+  Config: one .fig per link (same order), words[], stage colours per data-k in CSS.
+  Gotchas: avoid reusing a global utility class (e.g. .cap with text-transform) on the caption —
+  it silently uppercased and letter-spaced the script word.
+-->
+<style>
+.menu{position:fixed;left:var(--rail);top:0;bottom:0;right:0;z-index:55;background:var(--ink);color:var(--paper);clip-path:inset(0 100% 0 0);transition:clip-path 1s var(--io);display:grid;grid-template-columns:1.15fr 1fr}
+.menu-open .menu{clip-path:inset(0)}
+.menu .list{align-self:center;padding:0 var(--g)}
+.menu .list a{position:relative;display:block;border-bottom:1px solid var(--w20);overflow:hidden}
+.menu .list a .t{display:block;white-space:nowrap;font:600 clamp(46px,5.4vw,112px)/1.04 var(--disp);transform:translateY(105%);transition:transform 1s var(--ease),color .35s,letter-spacing .6s var(--ease)}
+.menu-open .menu .list a .t{transform:none}
+.menu .list:hover a .t{color:rgba(251,247,242,.25)}
+.menu .list a:hover .t{color:var(--paper);letter-spacing:.01em}
+.menu .list a::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--io)}
+.menu .list a:hover::after{transform:none}
+.menu .stage{position:relative;overflow:hidden;background:var(--paper);transition:background .6s var(--ease)}
+.menu .stage .ghost{position:absolute;left:-2%;bottom:-6%;font:italic 400 clamp(140px,19vw,360px)/.8 var(--disp);color:rgba(35,35,35,.07);white-space:nowrap}
+.menu .stage .fig{position:absolute;inset:14% 12%;display:flex;align-items:center;justify-content:center;clip-path:circle(0% at var(--cx,50%) var(--cy,50%));transition:clip-path .9s var(--io)}
+.menu .stage .fig.on{clip-path:circle(150% at var(--cx,50%) var(--cy,50%))}
+.menu .stage .fig img{width:100%;max-height:100%;object-fit:contain;transform:scale(1.18) rotate(-4deg);transition:transform 1.4s var(--ease)}
+.menu .stage .fig.on img{transform:none}
+.menu .stage .word{position:absolute;left:32px;bottom:26px;font:400 clamp(60px,5vw,96px)/1 var(--script);color:var(--accent)}
+.menu .stage[data-k="1"],.menu .stage[data-k="3"]{background:var(--accent)}
+.menu .stage[data-k="1"] .word,.menu .stage[data-k="3"] .word{color:var(--paper)}
+</style>
+<nav class="menu"><div class="list" id="mlist">
+  <a href="#" data-k="0"><span class="t">About <i>us</i></span></a><a href="#" data-k="1"><span class="t">What <i>we do</i></span></a>
+  <a href="#" data-k="2"><span class="t">Work</span></a><a href="#" data-k="3"><span class="t">Contact</span></a></div>
+  <div class="stage" id="mstage" data-k="0"><span class="ghost" id="mghost">Craft.</span>
+    <div class="fig on"><img src="../assets/ill-star.svg" alt=""></div><div class="fig"><img src="../assets/ill-weight.svg" alt=""></div>
+    <div class="fig"><img src="../assets/ill-key.svg" alt=""></div><div class="fig"><img src="../assets/ill-quill.svg" alt=""></div>
+    <span class="word" id="mword">Craft.</span></div></nav>
+<script>
+(()=>{ const bg=$('#burger'), stage=$('#mstage'), figs=$$('#mstage .fig'), words=['Craft.','Weight.','Access.','Ink.'], body=document.body;
+const menu=o=>{ body.classList.toggle('menu-open',o); bg&&bg.setAttribute('aria-expanded',o); };
+bg&&bg.addEventListener('click',()=>menu(!body.classList.contains('menu-open')));
+$$('#mlist a').forEach(a=>{ a.addEventListener('mouseenter',e=>{ const k=+a.dataset.k; if(stage.dataset.k==k) return; const sr=stage.getBoundingClientRect(), cy=clamp((e.clientY-sr.top)/sr.height)*100;
+  figs.forEach((f,j)=>{ f.style.setProperty('--cx','0%'); f.style.setProperty('--cy',cy+'%'); f.style.zIndex=j===k?2:1; f.classList.toggle('on',j===k); });
+  stage.dataset.k=k; $('#mghost').textContent=words[k]; $('#mword').textContent=words[k]; }); a.addEventListener('click',()=>menu(false)); });
+stage.addEventListener('pointermove',e=>{ const r=stage.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5, f=figs.find(f=>f.classList.contains('on'));
+  if(f) f.querySelector('img').style.transform=`translate(${(x*-22).toFixed(1)}px,${(y*-22).toFixed(1)}px) rotate(${(x*4).toFixed(2)}deg)`; });
+addEventListener('keydown',e=>{ if(e.key==='Escape') menu(false); }); })();
+</script>

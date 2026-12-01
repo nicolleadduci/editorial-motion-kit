@@ -3,7 +3,7 @@
 A [Claude Code](https://claude.com/claude-code) skill with ten drop-in motion components for bold,
 editorial, magazine-style homepages. Plain HTML, CSS and JavaScript: no framework, no build step.
 
-![Preview of the demo page](docs/preview.png)
+![Preview of the demo page](docs/preview-red.jpg)
 
 Built from a real homepage concept taken through many client feedback rounds, then cleaned of all
 client content. Every component comes with the trap we hit while building it, so Claude gets it

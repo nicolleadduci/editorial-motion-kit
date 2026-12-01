@@ -1,0 +1,10 @@
+{
+  "name": "editorial-motion-kit",
+  "version": "1.0.0",
+  "description": "Drop-in editorial website motion components: zoom-collage gallery, logo-to-rail flight, zone-coloured side rail, blur-in headlines, image reveals, scatter letters, ink-reveal menu, hover rows, a continuous stem line and stable text anchoring.",
+  "author": { "name": "nicolleadduci", "url": "https://github.com/nicolleadduci" },
+  "homepage": "https://github.com/nicolleadduci/editorial-motion-kit",
+  "repository": "https://github.com/nicolleadduci/editorial-motion-kit",
+  "license": "MIT",
+  "keywords": ["web-design", "motion", "scroll-animation", "editorial", "html", "css", "javascript", "homepage"]
+}

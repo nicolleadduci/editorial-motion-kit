@@ -1,0 +1,13 @@
+{
+  "name": "editorial-motion-kit",
+  "description": "Editorial Motion Kit: a Claude Code skill of drop-in scroll/motion components for bold editorial homepages.",
+  "owner": { "name": "nicolleadduci", "url": "https://github.com/nicolleadduci" },
+  "plugins": [
+    {
+      "name": "editorial-motion-kit",
+      "source": "./",
+      "description": "Ten framework-free editorial motion components with a demo page and the gotchas behind them.",
+      "version": "1.0.0"
+    }
+  ]
+}
